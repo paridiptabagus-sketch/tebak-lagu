@@ -184,7 +184,7 @@ select,#guess,#list input{min-height:44px;border-radius:12px;border:2px solid va
         <p class="lbl">Jawabannya</p>
         <h3 id="ans"></h3>
         <p id="ares"></p>
-        <div class="acts"><button id="next">Lanjut</button><button id="full" type="button" class="ghost">Putar full</button></div>
+        <div class="acts"><button id="next">Lanjut</button><button id="full" type="button" class="ghost">Hentikan</button></div>
       </div>
       <div class="acts"><button id="quit" class="ghost">Berhenti</button></div>
     </section>
@@ -356,7 +356,8 @@ function buf(s){
 function bar(p,m){const el=$('#prog');if(el)el.style.width=Math.min(100,p/(m||MAX)*100)+'%'}
 const mmss=x=>{x=Math.floor(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 let full=false;
-const fullBtn=()=>{const b=$('#full');if(b)b.textContent=full?'Hentikan':'Putar full'};
+const REVIEW=150; // review setelah menebak, maks 2 menit 30 detik
+const fullBtn=()=>{const b=$('#full');if(b)b.textContent=full?'Hentikan':'Putar ulang'};
 function stop(){
   full=false;fullBtn();
   if(src){try{src.stop()}catch(e){}src=null}
@@ -371,15 +372,15 @@ async function play(len,isFull){
   const b=c.createBufferSource(),g=c.createGain();
   b.buffer=d.b;b.connect(g);g.connect(c.destination);
   const off=isFull?0:d.off;
-  const t=c.currentTime+.04,dur=Math.max(.1,isFull?d.b.duration:Math.min(len,d.b.duration-off));
+  const t=c.currentTime+.04,dur=Math.max(.1,Math.min(len,d.b.duration-off));
   g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+Math.max(0,dur-.06));g.gain.linearRampToValueAtTime(0,t+dur);
   b.start(t,off,dur+.02);src=b;
   full=!!isFull;fullBtn();
   $('#rec').classList.add('on');
-  info(isFull?`Memutar lagu penuh 0:00 / ${mmss(dur)}`:G.over?'Memutar lebih panjang…':`Memutar ${STAGES[G.stage]} detik pertama.`);
-  const done=()=>{if(src===b){src=null;$('#rec').classList.remove('on');if(isFull){full=false;fullBtn();info('Lagu selesai.')}else if(!G.over)info(`Potongan ${STAGES[G.stage]} detik. Putar lagi, tebak, atau lewati.`)}};
+  info(isFull?`Memutar lagu 0:00 / ${mmss(dur)}`:G.over?'Memutar lebih panjang…':`Memutar ${STAGES[G.stage]} detik pertama.`);
+  const done=()=>{if(src===b){src=null;$('#rec').classList.remove('on');if(isFull){full=false;fullBtn();info('Review selesai. Tekan Lanjut untuk soal berikutnya.')}else if(!G.over)info(`Potongan ${STAGES[G.stage]} detik. Putar lagi, tebak, atau lewati.`)}};
   let lastS=-1;
-  const tick=()=>{const p=Math.max(0,c.currentTime-t);bar(Math.min(p,dur),isFull?dur:MAX);if(isFull&&src===b&&Math.floor(p)!==lastS){lastS=Math.floor(p);info(`Memutar lagu penuh ${mmss(Math.min(p,dur))} / ${mmss(dur)}`)}if(p<dur&&src===b)raf=requestAnimationFrame(tick);else done()};
+  const tick=()=>{const p=Math.max(0,c.currentTime-t);bar(Math.min(p,dur),isFull?dur:MAX);if(isFull&&src===b&&Math.floor(p)!==lastS){lastS=Math.floor(p);info(`Memutar lagu ${mmss(Math.min(p,dur))} / ${mmss(dur)}`)}if(p<dur&&src===b)raf=requestAnimationFrame(tick);else done()};
   tick();b.onended=done;
 }
 
@@ -491,7 +492,7 @@ function reveal(good,pts){
   $('#ares').textContent=good?`Benar! +${pts} poin dari potongan ${STAGES[G.stage]} detik.`:'Belum tepat kali ini.';
   $('#ares').className=good?'y':'n';
   $('#next').textContent=G.i+1>=G.list.length?'Lihat hasil':'Lanjut';
-  renderGame();play(20);
+  renderGame();play(REVIEW,true);
 }
 function endGame(){
   stop();show('end');bar(0);
@@ -522,8 +523,8 @@ $('#opts').addEventListener('click',e=>{
   if(b.dataset.id==G.cur.id)win(true);
   else{G.pick=b.dataset.id;lose()}
 });
-$('#play').addEventListener('click',()=>play(G.over?20:STAGES[G.stage]));
-$('#full').addEventListener('click',()=>{if(full){stop();bar(0);info('Dihentikan.')}else play(0,true)});
+$('#play').addEventListener('click',()=>G.over?play(REVIEW,true):play(STAGES[G.stage]));
+$('#full').addEventListener('click',()=>{if(full){stop();bar(0);info('Dihentikan.')}else play(REVIEW,true)});
 $('#skip').addEventListener('click',()=>{if(G.over)return;G.tries.push({v:'Dilewati',skip:true});advance()});
 $('#next').addEventListener('click',()=>{G.pick=null;nextRound()});
 $('#quit').addEventListener('click',endGame);
