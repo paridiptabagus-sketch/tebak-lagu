@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tebak intro</title>
+<!-- Versi Dropbox. Pasang di hosting sendiri (mis. GitHub Pages). Panduan: PANDUAN.md -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d7362b,#3d100c);--deep:light-dark(#b52a20,#2a0a07);--pan:light-dark(#fff,#1b0a08);--pt:light-dark(#161212,#f6eeee);--mut:light-dark(#6b5f5d,#b9a9a6);--soft:light-dark(#f6f0ef,#28120f);--line:light-dark(#e6dcda,#432925);--acc:#ffd23f;--blk:#161212;--ok:light-dark(#0b7a43,#2f9e66);--no:light-dark(#c0271d,#ff7b70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.55 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{line-height:1.05;margin:0}
+button,.btn,input,select{font:inherit;font-size:16px}
+button,.btn{min-height:44px;border-radius:999px;border:0;padding:10px 20px;font-weight:600;cursor:pointer;background:var(--acc);color:var(--blk);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding-bottom:0}
+header h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+header p{margin:6px 0 0;max-width:60ch;opacity:.92}
+</style>
+<header class="band">
+  <h1>Tebak intro</h1>
+  <p>Dengarkan beberapa detik pertama, lalu tebak judulnya. Makin cepat kamu tahu, makin besar poinnya.</p>
+</header>
+
+<style>
+main{display:grid;gap:clamp(20px,4vw,48px);max-width:1240px;margin:0 auto;align-items:start}
+@media(min-width:820px){main{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}#deck{position:sticky;top:20px}}
+#deck{display:grid;gap:12px;justify-items:center;text-align:center}
+#rec{width:min(320px,60vw);height:auto;display:block}
+#spin{transform-origin:100px 100px;animation:sp 1.8s linear infinite;animation-play-state:paused}
+#rec.on #spin{animation-play-state:running}
+@keyframes sp{to{transform:rotate(360deg)}}
+#arm{transform-origin:172px 26px;transition:transform .4s}
+#rec.on #arm{transform:rotate(14deg)}
+#stages{position:relative;display:flex;width:100%;max-width:420px;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.22)}
+#stages i{position:relative;z-index:1;height:100%;border-right:2px solid var(--bg);background:rgba(0,0,0,.38)}
+#stages i.u{background:transparent}
+#stages i:last-of-type{border-right:0}
+#prog{position:absolute;z-index:0;left:0;top:0;bottom:0;width:0;background:var(--acc)}
+#ticks{position:relative;width:100%;max-width:420px;height:18px;font-size:13px;opacity:.85;margin-top:-6px}
+#ticks span{position:absolute;top:0;transform:translateX(-100%)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#info{margin:0;min-height:1.5em;font-size:15px;max-width:42ch}
+.pan{background:var(--pan);color:var(--pt);border-radius:20px;padding:clamp(18px,3vw,28px);display:grid;gap:16px}
+.pan h2{font-size:clamp(24px,3.4vw,32px);font-weight:800}
+.note{color:var(--mut);font-size:14px;margin:0}
+</style>
+<main class="band">
+  <section id="deck" aria-label="Pemutar">
+    <svg id="rec" viewBox="0 0 220 200" role="img" aria-label="Piringan hitam">
+      <ellipse cx="102" cy="194" rx="80" ry="6" fill="rgba(0,0,0,.22)"/>
+      <g id="spin">
+        <circle cx="100" cy="100" r="94" fill="#161212"/>
+        <circle cx="100" cy="100" r="86" fill="none" stroke="#2b2424" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="76" fill="none" stroke="#2b2424" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="66" fill="none" stroke="#2b2424" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="56" fill="none" stroke="#2b2424" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="46" fill="none" stroke="#2b2424" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="34" fill="#ffd23f"/>
+        <path d="M100 66a34 34 0 0 1 34 34h-10a24 24 0 0 0-24-24z" fill="#f2bd1d"/>
+        <text x="100" y="96" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="12" fill="#161212">TEBAK</text>
+        <text x="100" y="112" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="600" font-size="9" fill="#161212">intro</text>
+        <circle cx="100" cy="100" r="3.5" fill="var(--bg)"/>
+      </g>
+      <path d="M40 40a86 86 0 0 1 70-32" stroke="rgba(255,255,255,.16)" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M150 168a86 86 0 0 0 36-44" stroke="rgba(255,255,255,.08)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <g id="arm">
+        <circle cx="172" cy="26" r="13" fill="#e9e3e2"/><circle cx="172" cy="26" r="6" fill="#9c9291"/>
+        <path d="M172 26 L182 120 L160 150" stroke="#e9e3e2" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="150" y="144" width="18" height="12" rx="3" transform="rotate(-38 159 150)" fill="#ffd23f"/>
+      </g>
+    </svg>
+    <div id="stages"></div>
+    <div id="ticks"></div>
+    <div class="row">
+      <button id="play" disabled>Putar</button>
+      <button id="skip" class="ghost" disabled>Lewati</button>
+    </div>
+    <p id="info" aria-live="polite">Tambahkan lagu atau pakai lagu demo, lalu tekan Mulai main.</p>
+  </section>
+
+  <div>
+<style>
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+select,#guess,#list input{min-height:44px;border-radius:12px;border:2px solid var(--line);background:light-dark(#fff,#120705);color:var(--pt);padding:8px 12px;width:100%}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:#d7362b}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:440px;overflow:auto}
+#list li{display:flex;gap:8px;align-items:center;padding:8px;border-radius:14px;background:var(--soft)}
+#list .fl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px;flex:1}
+@media(max-width:480px){#list .fl{grid-template-columns:minmax(0,1fr)}}
+#list input:disabled{opacity:.75}
+.x{background:transparent;color:var(--no);padding:8px 10px}
+.tag{font-size:13px;color:var(--mut);padding:0 8px}
+#setup,#acct{display:grid;gap:10px}
+#cidf input,#folder{min-height:44px;border-radius:12px;border:2px solid var(--line);background:light-dark(#fff,#120705);color:var(--pt);padding:8px 12px;width:100%;flex:1}
+#fold{align-items:end}
+.uri{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.uri code{background:var(--soft);padding:6px 10px;border-radius:8px;overflow-wrap:anywhere;font-size:14px}
+.mini{min-height:36px;padding:4px 14px}
+#toast{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;margin:0}
+#toast button{min-height:36px;padding:4px 14px}
+</style>
+    <section id="lib" class="pan" aria-label="Koleksi lagu">
+      <h2>Lagu dari Dropbox</h2>
+      <div id="setup" hidden>
+        <p style="margin:0">Satu kali saja: tempel <b>App key</b> dari Dropbox App Console. Daftarkan alamat ini sebagai Redirect URI di app Dropbox kamu:</p>
+        <p class="uri"><code id="ruri"></code> <button type="button" id="copyUri" class="mini">Salin</button></p>
+        <form id="cidf" class="acts" autocomplete="off"><input id="cid" placeholder="contoh: a1b2c3d4e5f6g7h" aria-label="App key"><button type="submit">Simpan</button></form>
+      </div>
+      <div id="acct" hidden>
+        <div class="acts" id="acctRow"></div>
+        <form id="fold" class="acts" autocomplete="off">
+          <label class="f" style="flex:1">Subfolder di dalam folder app (kosongkan kalau lagu langsung di situ)<input id="folder" placeholder="kosong = folder app"></label>
+          <button type="submit" class="ghost">Muat</button>
+        </form>
+      </div>
+      <p id="odmsg" class="note" aria-live="polite"></p>
+      <div class="acts"><button id="start">Mulai main</button></div>
+      <p class="note">Nama file sebaiknya "Artis - Judul.mp3". Kalau lagu punya tag judul/artis, tag itu yang dipakai. Judul bisa dikoreksi di daftar (tersimpan di perangkat ini). Di iPhone, matikan mode senyap supaya suara keluar.</p>
+      <div class="set">
+        <label class="f">Cara menjawab
+          <select id="mode"><option value="both">Ketik + pilihan</option><option value="type">Ketik saja</option><option value="opts">Pilihan saja</option></select>
+        </label>
+        <label class="f">Jumlah soal
+          <select id="rounds"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="0">Semua lagu</option></select>
+        </label>
+      </div>
+      <div class="set">
+        <label class="chk"><input type="checkbox" id="sugOn"> Saran judul saat mengetik</label>
+        <label class="chk"><input type="checkbox" id="trimOn"> Lewati hening di awal lagu</label>
+        <label class="chk"><input type="checkbox" id="keepOn"> Simpan lagu di perangkat (hemat kuota)</label>
+      </div>
+      <div class="acts"><button type="button" id="clearC" class="ghost mini">Hapus lagu tersimpan</button><span id="csize" class="note" style="align-self:center"></span></div>
+      <p id="count" class="note"></p>
+      <ul id="list"></ul>
+    </section>
+
+<style>
+#round{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+#round b{color:#d7362b}
+:root[data-theme=dark] #round b{color:var(--acc)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #round b{color:var(--acc)}}
+#gf{display:flex;gap:8px}#gf input{flex:1}
+#sug{list-style:none;margin:-8px 0 0;padding:0;display:grid;gap:4px}
+#sug button{width:100%;justify-content:flex-start;background:var(--soft);color:var(--pt);border-radius:12px;font-weight:400;text-align:left}
+#sug small,#opts small{font-weight:400;color:var(--mut);font-size:13px}
+#tries{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+#tries li{font-size:14px;padding:4px 10px;border-radius:999px;background:light-dark(#fde5e3,#3a1411);color:var(--no)}
+#tries li.w{text-decoration:line-through}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#opts button{border-radius:14px;background:var(--soft);color:var(--pt);min-height:64px;line-height:1.2;flex-direction:column;gap:2px;padding:10px 12px;text-align:center}
+#opts .good{background:var(--ok);color:#fff}#opts .bad{background:var(--no);color:#fff}
+#opts .good small,#opts .bad small{color:inherit}
+#reveal{border-radius:16px;padding:18px;background:var(--blk);color:#fff;display:grid;gap:8px}
+#reveal h3{font-size:clamp(22px,4vw,30px)}
+#reveal p{margin:0}
+#ares.y{color:#5fd39a}#ares.n{color:#ff8a80}
+</style>
+    <section id="game" class="pan" aria-label="Permainan" hidden>
+      <div id="round"><span id="rn"></span><span>Skor <b id="sc">0</b></span></div>
+      <form id="gf" autocomplete="off">
+        <input id="guess" type="text" placeholder="Ketik judul lagu" aria-label="Tebakan judul" enterkeyhint="go">
+        <button type="submit">Tebak</button>
+      </form>
+      <ul id="sug"></ul>
+      <ul id="tries"></ul>
+      <div id="opts"></div>
+      <div id="reveal" hidden>
+        <p class="lbl">Jawabannya</p>
+        <h3 id="ans"></h3>
+        <p id="ares"></p>
+        <div class="acts"><button id="next">Lanjut</button></div>
+      </div>
+      <div class="acts"><button id="quit" class="ghost">Berhenti</button></div>
+    </section>
+
+<style>
+#final{font-size:clamp(40px,8vw,64px)!important}
+#sum{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#sum li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+#sum .y{color:var(--ok);font-weight:600;white-space:nowrap}#sum .n{color:var(--no);font-weight:600;white-space:nowrap}
+</style>
+    <section id="end" class="pan" aria-label="Hasil" hidden>
+      <p class="note">Skor akhir</p>
+      <h2 id="final"></h2>
+      <p id="fsub" style="margin:0"></p>
+      <ul id="sum"></ul>
+      <div class="acts"><button id="again">Main lagi</button><button id="back" class="ghost">Ke koleksi</button></div>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAGES=[1,2,4,7,11,16];
+const MAX=STAGES[STAGES.length-1];
+const set={mode:'both',rounds:10,sug:true,trim:true};
+try{Object.assign(set,JSON.parse(localStorage.getItem('ti-set')||'{}'))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('ti-set',JSON.stringify(set))}catch(e){}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const info=t=>{$('#info').textContent=t};
+
+/* lagu demo, dibuat dengan synth di browser */
+const HZ={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33};
+const DEMO=[
+ {id:'d1',title:'Ode to Joy',artist:'Beethoven',notes:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 -'},
+ {id:'d2',title:'Twinkle Twinkle Little Star',artist:'Lagu anak',notes:'C4 C4 G4 G4 A4 A4 G4 - F4 F4 E4 E4 D4 D4 C4 -'},
+ {id:'d3',title:'Frère Jacques',artist:'Lagu rakyat Prancis',notes:'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4 - E4 F4 G4 -'},
+ {id:'d4',title:'Mary Had a Little Lamb',artist:'Lagu anak',notes:'E4 D4 C4 D4 E4 E4 E4 - D4 D4 D4 - E4 G4 G4 -'},
+ {id:'d5',title:'Happy Birthday',artist:'Tradisional',notes:'G4 G4 A4 G4 C5 B4 - - G4 G4 A4 G4 D5 C5 - -'}
+].map(d=>({...d,demo:true}));
+let songs=[];
+const pool=()=>songs.length>=4?songs:[...songs,...DEMO];
+
+/* Dropbox (OAuth PKCE, tanpa server) */
+const od={appKey:'',folder:'',keep:true};
+try{Object.assign(od,JSON.parse(localStorage.getItem('ti-dbx')||'{}'))}catch(e){}
+const saveOd=()=>{try{localStorage.setItem('ti-dbx',JSON.stringify(od))}catch(e){}};
+let auth=null;try{auth=JSON.parse(localStorage.getItem('ti-dbx-auth')||'null')}catch(e){}
+const saveAuth=()=>{try{auth?localStorage.setItem('ti-dbx-auth',JSON.stringify(auth)):localStorage.removeItem('ti-dbx-auth')}catch(e){}};
+let names={};try{names=JSON.parse(localStorage.getItem('ti-names')||'{}')}catch(e){}
+const saveNames=()=>{try{localStorage.setItem('ti-names',JSON.stringify(names))}catch(e){}};
+const REDIRECT=location.origin+location.pathname;
+const AUD=/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i;
+let who='';
+const odMsg=t=>{$('#odmsg').textContent=t};
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function parseName(n){
+  n=n.replace(/\.[^.]+$/,'').replace(/^\d{1,3}[\s._-]+/,'').replace(/_/g,' ');
+  const m=n.split(/\s+-\s+/);
+  return m.length>1?{artist:m[0].trim(),title:m.slice(1).join(' - ').trim()}:{artist:'',title:n.trim()};
+}
+function renderOd(){
+  $('#ruri').textContent=REDIRECT;
+  $('#setup').hidden=!!od.appKey;
+  $('#acct').hidden=!od.appKey;
+  $('#folder').value=od.folder;
+  $('#acctRow').innerHTML=!od.appKey?'':auth
+    ?`<span style="align-self:center">Masuk${who?` sebagai <b>${esc(who)}</b>`:''}</span><button type="button" id="logout" class="ghost mini">Keluar</button><button type="button" id="resetCid" class="ghost mini">Ganti app key</button>`
+    :`<button type="button" id="login">Masuk dengan Dropbox</button><button type="button" id="resetCid" class="ghost mini">Ganti app key</button>`;
+}
+async function login(){
+  const v=b64u(crypto.getRandomValues(new Uint8Array(48)));
+  try{localStorage.setItem('ti-pkce',v)}catch(e){}
+  const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://www.dropbox.com/oauth2/authorize?'+new URLSearchParams({client_id:od.appKey,response_type:'code',code_challenge:ch,code_challenge_method:'S256',redirect_uri:REDIRECT,token_access_type:'offline'});
+}
+async function handleRedirect(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('error')){history.replaceState(null,'',REDIRECT);throw new Error('login dibatalkan')}
+  const code=q.get('code');if(!code)return;
+  history.replaceState(null,'',REDIRECT);
+  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({code,grant_type:'authorization_code',code_verifier:localStorage.getItem('ti-pkce')||'',client_id:od.appKey,redirect_uri:REDIRECT})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.error||'kode '+r.status);
+  auth={access:j.access_token,exp:Date.now()+((j.expires_in||14400)-120)*1000,refresh:j.refresh_token};saveAuth();
+}
+async function token(){
+  if(!auth)throw new Error('belum masuk');
+  if(Date.now()<auth.exp)return auth.access;
+  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:auth.refresh,client_id:od.appKey})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){auth=null;saveAuth();renderOd();throw new Error('sesi habis, silakan masuk lagi')}
+  auth.access=j.access_token;auth.exp=Date.now()+((j.expires_in||14400)-120)*1000;saveAuth();
+  return auth.access;
+}
+async function api(path,body){
+  const r=await fetch('https://api.dropboxapi.com/2/'+path,{method:'POST',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status==409?'folder tidak ditemukan':r.status==401?'izin ditolak, cek Permissions app':(j.error_summary||'kode '+r.status));
+  return j;
+}
+async function initMsal(){
+  renderOd();
+  if(!od.appKey){odMsg('Belum tersambung ke Dropbox. Sementara dipakai lagu demo.');return}
+  try{await handleRedirect()}catch(e){odMsg('Login gagal: '+e.message)}
+  renderOd();
+  if(auth){
+    api('users/get_current_account',null).then(j=>{who=j.name&&j.name.display_name||j.email||'';renderOd()}).catch(()=>{});
+    loadFolder();
+  }else if(!$('#odmsg').textContent)odMsg('Tekan Masuk dengan Dropbox untuk membaca folder lagu.');
+}
+async function loadFolder(){
+  odMsg('Membaca folder Dropbox…');
+  try{
+    const f=od.folder.replace(/^\/+|\/+$/g,'');
+    let j=await api('files/list_folder',{path:f?'/'+f:'',limit:2000});
+    const items=[...j.entries];
+    while(j.has_more){j=await api('files/list_folder/continue',{cursor:j.cursor});items.push(...j.entries)}
+    songs=items.filter(i=>i['.tag']=='file'&&AUD.test(i.name)).map(i=>{
+      const p=parseName(i.name),n=names[i.id]||{};
+      return {id:i.id,size:i.size,etag:i.rev||'',title:n.title||p.title,artist:n.artist??p.artist,od:true};
+    }).sort((x,y)=>x.title.localeCompare(y.title));
+    const where=f?`"${f}"`:'folder app';
+    odMsg(songs.length?`${songs.length} lagu ditemukan di ${where}.`:`Tidak ada file audio di ${where}.`);
+  }catch(e){songs=[];odMsg('Gagal membaca folder: '+e.message)}
+  cache.clear();renderLib();
+}
+
+/* simpanan lagu di perangkat */
+let adb=null;
+async function openA(){
+  if(adb)return adb;
+  adb=await new Promise((res,rej)=>{const r=indexedDB.open('tebak-od',1);r.onupgradeneeded=()=>r.result.createObjectStore('audio');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  return adb;
+}
+const atx=(mode,fn)=>openA().then(d=>new Promise((res,rej)=>{const t=d.transaction('audio',mode);const r=fn(t.objectStore('audio'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+const aGet=k=>atx('readonly',s=>s.get(k)).catch(()=>null);
+const aPut=(k,b)=>atx('readwrite',s=>s.put(b,k)).catch(()=>{}).then(cSize);
+async function cSize(){
+  try{
+    const all=await atx('readonly',s=>s.getAll());
+    const mb=(all||[]).reduce((t,b)=>t+(b&&b.size||0),0)/1048576;
+    $('#csize').textContent=all&&all.length?`${all.length} lagu tersimpan, ${mb.toFixed(0)} MB`:'Belum ada lagu tersimpan';
+  }catch(e){$('#csize').textContent=''}
+}
+async function getBlob(s){
+  const key=s.id+'|'+s.etag;
+  if(od.keep){const b=await aGet(key);if(b)return b}
+  info('Mengunduh lagu dari Dropbox…');
+  const {link}=await api('files/get_temporary_link',{path:s.id});
+  const r=await fetch(link);
+  if(!r.ok)throw new Error('unduh gagal '+r.status);
+  const b=await r.blob();
+  if(od.keep)aPut(key,b);
+  return b;
+}
+
+/* audio */
+let ctx=null,src=null,raf=0;
+const cache=new Map();
+function ac(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!='running')ctx.resume().catch(()=>{});return ctx}
+async function synth(notes){
+  const ns=notes.split(' '),sr=44100,n=.42,lead=.6,len=lead+ns.length*n*2+.5;
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const o=new OAC(1,Math.ceil(sr*len),sr);
+  for(let r=0;r<2;r++)ns.forEach((k,i)=>{
+    if(!HZ[k])return;
+    const t=lead+(r*ns.length+i)*n,osc=o.createOscillator(),g=o.createGain();
+    osc.type='triangle';osc.frequency.value=HZ[k];
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+n*.95);
+    osc.connect(g);g.connect(o.destination);osc.start(t);osc.stop(t+n);
+  });
+  return o.startRendering();
+}
+function lead(b){
+  const d=b.getChannelData(0),st=Math.max(1,Math.floor(b.sampleRate/400));
+  for(let i=0;i<d.length;i+=st)if(Math.abs(d[i])>.02)return Math.max(0,i/b.sampleRate-.05);
+  return 0;
+}
+function buf(s){
+  if(cache.has(s.id))return cache.get(s.id);
+  const p=(async()=>{
+    const c=ac();
+    const b=s.demo?await synth(s.notes):await c.decodeAudioData(await (await getBlob(s)).arrayBuffer());
+    return {b,off:set.trim?lead(b):0};
+  })();
+  cache.set(s.id,p);p.catch(()=>cache.delete(s.id));
+  return p;
+}
+function bar(p){const el=$('#prog');if(el)el.style.width=Math.min(100,p/MAX*100)+'%'}
+function stop(){
+  if(src){try{src.stop()}catch(e){}src=null}
+  cancelAnimationFrame(raf);$('#rec').classList.remove('on');
+}
+async function play(len){
+  const c=ac();stop();
+  const s=G.cur;let d;
+  info('Memuat lagu…');
+  try{d=await buf(s)}catch(e){info('Lagu ini gagal dimuat atau tidak bisa diputar. Coba format MP3, atau tekan Putar lagi.');return}
+  if(s!==G.cur)return;
+  const b=c.createBufferSource(),g=c.createGain();
+  b.buffer=d.b;b.connect(g);g.connect(c.destination);
+  const t=c.currentTime+.04,dur=Math.max(.1,Math.min(len,d.b.duration-d.off));
+  g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+Math.max(0,dur-.06));g.gain.linearRampToValueAtTime(0,t+dur);
+  b.start(t,d.off,dur+.02);src=b;
+  $('#rec').classList.add('on');
+  info(G.over?'Memutar lebih panjang…':`Memutar ${STAGES[G.stage]} detik pertama.`);
+  const done=()=>{if(src===b){src=null;$('#rec').classList.remove('on');if(!G.over)info(`Potongan ${STAGES[G.stage]} detik. Putar lagi, tebak, atau lewati.`)}};
+  const tick=()=>{const p=Math.max(0,c.currentTime-t);bar(Math.min(p,dur));if(p<dur&&src===b)raf=requestAnimationFrame(tick);else done()};
+  tick();b.onended=done;
+}
+
+/* pencocokan fuzzy */
+const norm=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'')
+  .replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\s(feat|ft|featuring)\.?\s.*$/,'')
+  .replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){
+  if(a==b)return 0;
+  let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}
+  return p[b.length];
+}
+const sim=(a,b)=>{a=a.replace(/ /g,'');b=b.replace(/ /g,'');if(!a||!b)return 0;return 1-lev(a,b)/Math.max(a.length,b.length)};
+function ok(v,s){
+  const g=norm(v),t=norm(s.title),a=norm(s.artist);
+  if(!g)return false;
+  const need=t.replace(/ /g,'').length<=4?1:.8;
+  return [t,a&&a+' '+t,a&&t+' '+a].some(x=>x&&sim(g,x)>=need);
+}
+
+/* koleksi */
+function renderLib(){
+  const p=pool();
+  $('#count').textContent=songs.length>=4?`${songs.length} lagu siap dimainkan.`:songs.length?`${songs.length} lagu kamu + lagu demo (demo dipakai sampai ada minimal 4 lagu).`:'Sementara dipakai 5 lagu demo sederhana.';
+  $('#list').innerHTML=p.map(s=>`<li data-id="${esc(s.id)}"><div class="fl"><input class="t" value="${esc(s.title)}" aria-label="Judul" ${s.demo?'disabled':''}><input class="a" value="${esc(s.artist)}" placeholder="Artis" aria-label="Artis" ${s.demo?'disabled':''}></div>${s.demo?'<span class="tag">demo</span>':''}</li>`).join('');
+}
+$('#list').addEventListener('change',e=>{
+  const li=e.target.closest('li');const s=songs.find(x=>x.id==li.dataset.id);if(!s)return;
+  if(e.target.classList.contains('t')){s.title=e.target.value.trim()||s.title;e.target.value=s.title}else s.artist=e.target.value.trim();
+  names[s.id]={title:s.title,artist:s.artist};saveNames();
+});
+$('#cidf').addEventListener('submit',e=>{e.preventDefault();const v=$('#cid').value.trim();if(!v)return;od.appKey=v;saveOd();initMsal()});
+$('#fold').addEventListener('submit',e=>{e.preventDefault();od.folder=$('#folder').value.trim();saveOd();if(auth)loadFolder();else odMsg('Masuk dulu dengan Dropbox.')});
+$('#copyUri').addEventListener('click',()=>{navigator.clipboard?.writeText(REDIRECT).then(()=>{$('#copyUri').textContent='Tersalin'},()=>{})});
+$('#acctRow').addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id=='login')login();
+  if(id=='logout'){token().then(t=>fetch('https://api.dropboxapi.com/2/auth/token/revoke',{method:'POST',headers:{Authorization:'Bearer '+t}})).catch(()=>{});auth=null;who='';saveAuth();songs=[];renderOd();renderLib();odMsg('Sudah keluar dari perangkat ini.')}
+  if(id=='resetCid'){od.appKey='';saveOd();auth=null;who='';saveAuth();songs=[];renderOd();renderLib();odMsg('App key dihapus.')}
+});
+$('#keepOn').checked=od.keep;
+$('#keepOn').onchange=e=>{od.keep=e.target.checked;saveOd()};
+$('#clearC').addEventListener('click',()=>{atx('readwrite',s=>s.clear()).catch(()=>{}).then(cSize)});
+
+/* pengaturan */
+$('#mode').value=set.mode;$('#rounds').value=String(set.rounds);$('#sugOn').checked=set.sug;$('#trimOn').checked=set.trim;
+$('#mode').onchange=e=>{set.mode=e.target.value;saveSet()};
+$('#rounds').onchange=e=>{set.rounds=Number(e.target.value);saveSet()};
+$('#sugOn').onchange=e=>{set.sug=e.target.checked;saveSet()};
+$('#trimOn').onchange=e=>{set.trim=e.target.checked;cache.clear();saveSet()};
+
+/* permainan */
+let G={stage:0,over:false};
+function show(v){for(const k of ['lib','game','end'])$('#'+k).hidden=k!=v;const g=v=='game';$('#play').disabled=!g;$('#skip').disabled=!g}
+function renderStages(){
+  let prev=0;
+  $('#stages').innerHTML='<b id="prog"></b>'+STAGES.map((d,i)=>{const w=(d-prev)/MAX*100;prev=d;return `<i style="width:${w}%" class="${(G.list&&(i<=G.stage||G.over))?'u':''}"></i>`}).join('');
+  $('#ticks').innerHTML=STAGES.map(d=>`<span style="left:${d/MAX*100}%">${d}d</span>`).join('');
+}
+function startGame(){
+  ac();
+  const p=pool();
+  const n=set.rounds?Math.min(set.rounds,p.length):p.length;
+  G={list:shuffle([...p]).slice(0,n),i:-1,score:0,res:[],stage:0,over:false};
+  show('game');nextRound();
+}
+function nextRound(){
+  G.i++;
+  if(G.i>=G.list.length)return endGame();
+  G.cur=G.list[G.i];G.stage=0;G.tries=[];G.over=false;
+  const keep=[G.cur.id,G.list[G.i+1]&&G.list[G.i+1].id];
+  for(const k of [...cache.keys()])if(!keep.includes(k))cache.delete(k);
+  if(G.list[G.i+1])buf(G.list[G.i+1]).catch(()=>{});
+  const others=shuffle(pool().filter(s=>s.id!=G.cur.id)).slice(0,3);
+  G.opts=shuffle([G.cur,...others]);
+  $('#guess').value='';$('#sug').innerHTML='';
+  renderGame();play(STAGES[0]);
+}
+function renderGame(){
+  $('#rn').textContent=`Soal ${G.i+1} dari ${G.list.length}`;
+  $('#sc').textContent=G.score;
+  renderStages();
+  const last=G.stage>=STAGES.length-1;
+  $('#skip').textContent=G.over?'Lewati':last?'Menyerah':`Lewati (+${STAGES[G.stage+1]-STAGES[G.stage]} dtk)`;
+  $('#skip').disabled=G.over;
+  $('#play').textContent=G.over?'Putar lagi':'Putar';
+  $('#gf').hidden=set.mode=='opts'||G.over;
+  $('#opts').hidden=set.mode=='type';
+  $('#tries').innerHTML=G.tries.map(t=>`<li class="${t.skip?'':'w'}">${esc(t.v)}</li>`).join('');
+  $('#opts').innerHTML=G.opts.map(s=>`<button type="button" data-id="${esc(s.id)}" ${G.over?'disabled':''} class="${G.over&&s.id==G.cur.id?'good':G.over&&s.id==G.pick?'bad':''}">${esc(s.title)}${s.artist?`<small>${esc(s.artist)}</small>`:''}</button>`).join('');
+  $('#reveal').hidden=!G.over;
+}
+function advance(){
+  if(G.stage<STAGES.length-1){G.stage++;renderGame();play(STAGES[G.stage])}
+  else lose();
+}
+function win(opt){
+  const pts=Math.round((STAGES.length-G.stage)*100*(opt?.5:1));
+  G.score+=pts;G.res.push({s:G.cur,ok:true,pts,sec:STAGES[G.stage]});
+  reveal(true,pts);
+}
+function lose(){G.res.push({s:G.cur,ok:false,pts:0});reveal(false)}
+function reveal(good,pts){
+  G.over=true;$('#sug').innerHTML='';
+  $('#ans').textContent=G.cur.title+(G.cur.artist?' — '+G.cur.artist:'');
+  $('#ares').textContent=good?`Benar! +${pts} poin dari potongan ${STAGES[G.stage]} detik.`:'Belum tepat kali ini.';
+  $('#ares').className=good?'y':'n';
+  $('#next').textContent=G.i+1>=G.list.length?'Lihat hasil':'Lanjut';
+  renderGame();play(20);
+}
+function endGame(){
+  stop();show('end');bar(0);
+  const right=G.res.filter(r=>r.ok).length;
+  $('#final').textContent=G.score;
+  $('#fsub').textContent=`${right} dari ${G.res.length} lagu tertebak.`;
+  $('#sum').innerHTML=G.res.map(r=>`<li><span>${esc(r.s.title)}${r.s.artist?` <small style="color:var(--mut)">${esc(r.s.artist)}</small>`:''}</span><span class="${r.ok?'y':'n'}">${r.ok?`+${r.pts} · ${r.sec} dtk`:'Salah'}</span></li>`).join('');
+  info('Permainan selesai.');
+}
+function sug(){
+  const box=$('#sug'),v=norm($('#guess').value);
+  if(!set.sug||v.length<2||G.over){box.innerHTML='';return}
+  const r=pool().map(s=>{const t=norm(s.title);const k=t.indexOf(v);return {s,sc:k>=0?2-k/100:sim(v,t.slice(0,v.length+2))}})
+    .filter(x=>x.sc>.55).sort((a,b)=>b.sc-a.sc).slice(0,5);
+  box.innerHTML=r.map(x=>`<li><button type="button" data-t="${esc(x.s.title)}">${esc(x.s.title)}${x.s.artist?` <small>${esc(x.s.artist)}</small>`:''}</button></li>`).join('');
+}
+function guess(v){
+  if(G.over||!v.trim())return;
+  $('#guess').value='';$('#sug').innerHTML='';
+  if(ok(v,G.cur))win(false);
+  else{G.tries.push({v:v.trim()});advance()}
+}
+$('#gf').addEventListener('submit',e=>{e.preventDefault();guess($('#guess').value)});
+$('#guess').addEventListener('input',sug);
+$('#sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)guess(b.dataset.t)});
+$('#opts').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||G.over)return;
+  if(b.dataset.id==G.cur.id)win(true);
+  else{G.pick=b.dataset.id;lose()}
+});
+$('#play').addEventListener('click',()=>play(G.over?20:STAGES[G.stage]));
+$('#skip').addEventListener('click',()=>{if(G.over)return;G.tries.push({v:'Dilewati',skip:true});advance()});
+$('#next').addEventListener('click',()=>{G.pick=null;nextRound()});
+$('#quit').addEventListener('click',endGame);
+$('#start').addEventListener('click',startGame);
+$('#again').addEventListener('click',startGame);
+$('#back').addEventListener('click',()=>{show('lib');renderStages();bar(0);info('Tambahkan lagu atau ubah pengaturan, lalu tekan Mulai main.')});
+
+renderStages();renderLib();cSize();initMsal();
+}
+</script>
+</body>
+</html>
