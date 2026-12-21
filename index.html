@@ -88,7 +88,7 @@ main{display:grid;gap:clamp(20px,4vw,48px);max-width:1240px;margin:0 auto;align-
       <button id="play" disabled>Putar</button>
       <button id="skip" class="ghost" disabled>Lewati</button>
     </div>
-    <p id="info" aria-live="polite">Tambahkan lagu atau pakai lagu demo, lalu tekan Mulai main.</p>
+    <p id="info" aria-live="polite">Sambungkan Dropbox, lalu tekan Mulai main.</p>
   </section>
 
   <div>
@@ -217,17 +217,8 @@ const saveSet=()=>{try{localStorage.setItem('ti-set',JSON.stringify(set))}catch(
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const info=t=>{$('#info').textContent=t};
 
-/* lagu demo, dibuat dengan synth di browser */
-const HZ={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33};
-const DEMO=[
- {id:'d1',title:'Ode to Joy',artist:'Beethoven',notes:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 -'},
- {id:'d2',title:'Twinkle Twinkle Little Star',artist:'Lagu anak',notes:'C4 C4 G4 G4 A4 A4 G4 - F4 F4 E4 E4 D4 D4 C4 -'},
- {id:'d3',title:'Frère Jacques',artist:'Lagu rakyat Prancis',notes:'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4 - E4 F4 G4 -'},
- {id:'d4',title:'Mary Had a Little Lamb',artist:'Lagu anak',notes:'E4 D4 C4 D4 E4 E4 E4 - D4 D4 D4 - E4 G4 G4 -'},
- {id:'d5',title:'Happy Birthday',artist:'Tradisional',notes:'G4 G4 A4 G4 C5 B4 - - G4 G4 A4 G4 D5 C5 - -'}
-].map(d=>({...d,demo:true}));
 let songs=[];
-const pool=()=>songs.length>=4?songs:[...songs,...DEMO];
+const pool=()=>songs;
 
 /* Dropbox (OAuth PKCE, tanpa server) */
 const od={appKey:'',folder:'',keep:true};
@@ -289,7 +280,7 @@ async function api(path,body){
 }
 async function initMsal(){
   renderOd();
-  if(!od.appKey){odMsg('Belum tersambung ke Dropbox. Sementara dipakai lagu demo.');return}
+  if(!od.appKey){odMsg('Belum tersambung ke Dropbox.');return}
   try{await handleRedirect()}catch(e){odMsg('Login gagal: '+e.message)}
   renderOd();
   if(auth){
@@ -347,19 +338,6 @@ async function getBlob(s){
 let ctx=null,src=null,raf=0;
 const cache=new Map();
 function ac(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!='running')ctx.resume().catch(()=>{});return ctx}
-async function synth(notes){
-  const ns=notes.split(' '),sr=44100,n=.42,lead=.6,len=lead+ns.length*n*2+.5;
-  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-  const o=new OAC(1,Math.ceil(sr*len),sr);
-  for(let r=0;r<2;r++)ns.forEach((k,i)=>{
-    if(!HZ[k])return;
-    const t=lead+(r*ns.length+i)*n,osc=o.createOscillator(),g=o.createGain();
-    osc.type='triangle';osc.frequency.value=HZ[k];
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+n*.95);
-    osc.connect(g);g.connect(o.destination);osc.start(t);osc.stop(t+n);
-  });
-  return o.startRendering();
-}
 function lead(b){
   const d=b.getChannelData(0),st=Math.max(1,Math.floor(b.sampleRate/400));
   for(let i=0;i<d.length;i+=st)if(Math.abs(d[i])>.02)return Math.max(0,i/b.sampleRate-.05);
@@ -369,7 +347,7 @@ function buf(s){
   if(cache.has(s.id))return cache.get(s.id);
   const p=(async()=>{
     const c=ac();
-    const b=s.demo?await synth(s.notes):await c.decodeAudioData(await (await getBlob(s)).arrayBuffer());
+    const b=await c.decodeAudioData(await (await getBlob(s)).arrayBuffer());
     return {b,off:set.trim?lead(b):0};
   })();
   cache.set(s.id,p);p.catch(()=>cache.delete(s.id));
@@ -419,8 +397,9 @@ function ok(v,s){
 /* koleksi */
 function renderLib(){
   const p=pool();
-  $('#count').textContent=songs.length>=4?`${songs.length} lagu siap dimainkan.`:songs.length?`${songs.length} lagu kamu + lagu demo (demo dipakai sampai ada minimal 4 lagu).`:'Sementara dipakai 5 lagu demo sederhana.';
-  $('#list').innerHTML=p.map(s=>`<li data-id="${esc(s.id)}"><div class="fl"><input class="t" value="${esc(s.title)}" aria-label="Judul" ${s.demo?'disabled':''}><input class="a" value="${esc(s.artist)}" placeholder="Artis" aria-label="Artis" ${s.demo?'disabled':''}></div>${s.demo?'<span class="tag">demo</span>':''}</li>`).join('');
+  $('#count').textContent=songs.length>=4?`${songs.length} lagu siap dimainkan.`:songs.length?`${songs.length} lagu. Tambahkan minimal ${4-songs.length} lagi untuk mulai main.`:'Belum ada lagu. Minimal 4 lagu untuk mulai main.';
+  $('#start').disabled=songs.length<4;
+  $('#list').innerHTML=p.map(s=>`<li data-id="${esc(s.id)}"><div class="fl"><input class="t" value="${esc(s.title)}" aria-label="Judul"><input class="a" value="${esc(s.artist)}" placeholder="Artis" aria-label="Artis"></div></li>`).join('');
 }
 $('#list').addEventListener('change',e=>{
   const li=e.target.closest('li');const s=songs.find(x=>x.id==li.dataset.id);if(!s)return;
@@ -456,6 +435,7 @@ function renderStages(){
   $('#ticks').innerHTML=STAGES.map(d=>`<span style="left:${d/MAX*100}%">${d}d</span>`).join('');
 }
 function startGame(){
+  if(songs.length<4){info('Butuh minimal 4 lagu untuk mulai main.');return}
   ac();
   const p=pool();
   const n=set.rounds?Math.min(set.rounds,p.length):p.length;
