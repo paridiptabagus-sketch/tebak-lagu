@@ -184,7 +184,7 @@ select,#guess,#list input{min-height:44px;border-radius:12px;border:2px solid va
         <p class="lbl">Jawabannya</p>
         <h3 id="ans"></h3>
         <p id="ares"></p>
-        <div class="acts"><button id="next">Lanjut</button></div>
+        <div class="acts"><button id="next">Lanjut</button><button id="full" type="button" class="ghost">Putar full</button></div>
       </div>
       <div class="acts"><button id="quit" class="ghost">Berhenti</button></div>
     </section>
@@ -353,12 +353,16 @@ function buf(s){
   cache.set(s.id,p);p.catch(()=>cache.delete(s.id));
   return p;
 }
-function bar(p){const el=$('#prog');if(el)el.style.width=Math.min(100,p/MAX*100)+'%'}
+function bar(p,m){const el=$('#prog');if(el)el.style.width=Math.min(100,p/(m||MAX)*100)+'%'}
+const mmss=x=>{x=Math.floor(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+let full=false;
+const fullBtn=()=>{const b=$('#full');if(b)b.textContent=full?'Hentikan':'Putar full'};
 function stop(){
+  full=false;fullBtn();
   if(src){try{src.stop()}catch(e){}src=null}
   cancelAnimationFrame(raf);$('#rec').classList.remove('on');
 }
-async function play(len){
+async function play(len,isFull){
   const c=ac();stop();
   const s=G.cur;let d;
   info('Memuat lagu…');
@@ -366,13 +370,16 @@ async function play(len){
   if(s!==G.cur)return;
   const b=c.createBufferSource(),g=c.createGain();
   b.buffer=d.b;b.connect(g);g.connect(c.destination);
-  const t=c.currentTime+.04,dur=Math.max(.1,Math.min(len,d.b.duration-d.off));
+  const off=isFull?0:d.off;
+  const t=c.currentTime+.04,dur=Math.max(.1,isFull?d.b.duration:Math.min(len,d.b.duration-off));
   g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+Math.max(0,dur-.06));g.gain.linearRampToValueAtTime(0,t+dur);
-  b.start(t,d.off,dur+.02);src=b;
+  b.start(t,off,dur+.02);src=b;
+  full=!!isFull;fullBtn();
   $('#rec').classList.add('on');
-  info(G.over?'Memutar lebih panjang…':`Memutar ${STAGES[G.stage]} detik pertama.`);
-  const done=()=>{if(src===b){src=null;$('#rec').classList.remove('on');if(!G.over)info(`Potongan ${STAGES[G.stage]} detik. Putar lagi, tebak, atau lewati.`)}};
-  const tick=()=>{const p=Math.max(0,c.currentTime-t);bar(Math.min(p,dur));if(p<dur&&src===b)raf=requestAnimationFrame(tick);else done()};
+  info(isFull?`Memutar lagu penuh 0:00 / ${mmss(dur)}`:G.over?'Memutar lebih panjang…':`Memutar ${STAGES[G.stage]} detik pertama.`);
+  const done=()=>{if(src===b){src=null;$('#rec').classList.remove('on');if(isFull){full=false;fullBtn();info('Lagu selesai.')}else if(!G.over)info(`Potongan ${STAGES[G.stage]} detik. Putar lagi, tebak, atau lewati.`)}};
+  let lastS=-1;
+  const tick=()=>{const p=Math.max(0,c.currentTime-t);bar(Math.min(p,dur),isFull?dur:MAX);if(isFull&&src===b&&Math.floor(p)!==lastS){lastS=Math.floor(p);info(`Memutar lagu penuh ${mmss(Math.min(p,dur))} / ${mmss(dur)}`)}if(p<dur&&src===b)raf=requestAnimationFrame(tick);else done()};
   tick();b.onended=done;
 }
 
@@ -516,6 +523,7 @@ $('#opts').addEventListener('click',e=>{
   else{G.pick=b.dataset.id;lose()}
 });
 $('#play').addEventListener('click',()=>play(G.over?20:STAGES[G.stage]));
+$('#full').addEventListener('click',()=>{if(full){stop();bar(0);info('Dihentikan.')}else play(0,true)});
 $('#skip').addEventListener('click',()=>{if(G.over)return;G.tries.push({v:'Dilewati',skip:true});advance()});
 $('#next').addEventListener('click',()=>{G.pick=null;nextRound()});
 $('#quit').addEventListener('click',endGame);
